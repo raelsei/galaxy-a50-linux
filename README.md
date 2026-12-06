@@ -36,7 +36,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 4. [Power and charging](docs/04-power-and-charging.md): the 750 ms wakelock trap, USB-C power-role swap, running from the adapter
 5. [Kernel experiments](docs/05-kernel-experiments.md): why we gave up on a Docker-capable kernel, and what to try next
 6. [Unbrick with Download Mode + Heimdall](docs/06-unbrick-download-mode.md): how we got out of two bootloops from a Mac
-7. [Performance tuning](docs/07-performance.md): what we disabled and why
+7. [Performance and privacy tuning](docs/07-performance.md): Samsung bloat, Google telemetry and Samsung AI we disabled (measured, reversible)
 
 ## Quick start (if your phone already runs Fresh + Magisk)
 
@@ -59,7 +59,7 @@ scripts/
   phone/bin/               mount.sh, enter.sh, sshd.sh (live in /data/local/debian/bin)
   phone/service.d/         Magisk boot service: charger-aware start/pause, wakelock, USB-C role fix
   phone/termux-debian      the `debian` command for Termux
-  tune/                    debloat list + revert script
+  tune/                    debloat lists (Samsung, Google, Samsung AI) + revert script
 kernel-experiments/        the Droidspaces kernel build that did NOT boot, kept for reference
 docs/                      the guides above
 ```

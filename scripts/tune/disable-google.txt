@@ -1,0 +1,19 @@
+# Google extras, disabled with: pm disable-user --user 0 <pkg>   (revert: ./revert.sh disable-google.txt)
+# Kept on purpose: gms, gsf, vending (Play Store), webview, turbo (adaptive battery), permissioncontroller,
+# providers.*, setupwizard, syncadapters.*, cellbroadcast* (emergency alerts), configupdater, networkstack.
+com.google.android.tts                     # Google TTS: downloaded 46 MB of voices in the background; Samsung TTS stays
+com.google.android.as                      # Android System Intelligence (22 MB): Live Caption, smart text select, app predictions
+com.google.android.as.oss                  # Private Compute Services (13 MB), only used by the one above
+com.google.android.safetycore              # SafetyCore: on-device content classification for Google Messages
+com.google.android.contactkeys             # Android System Key Verifier
+com.google.android.feedback                # Market feedback agent
+com.google.android.partnersetup            # Google Partner Setup
+com.google.android.onetimeinitializer      # One-time init (already ran at setup)
+com.google.android.apps.restore            # setup-time restore
+com.google.android.printservice.recommendation
+com.google.ar.core                         # ARCore
+com.google.android.apps.accessibility.voiceaccess
+com.google.audio.hearing.visualization.accessibility.scribe   # Live Transcribe
+com.google.android.gms.location.history    # Location History / Timeline
+com.google.android.apps.carrier.carrierwifi
+com.google.android.federatedcompute        # federated learning (may refuse: mainline module)

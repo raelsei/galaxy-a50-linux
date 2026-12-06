@@ -1,0 +1,18 @@
+# Samsung AI / Bixby extras, disabled with: pm disable-user --user 0 <pkg>   (revert: ./revert.sh disable-samsung-ai.txt)
+# Kept on purpose (camera/gallery/keyboard depend on them): scs (Core Services), cmh, mediasearch, sume.nn.service,
+# singletake.service, sdk.ocr, sdk.handwriting, aware.service (Quick Share), smartcapture.
+com.samsung.android.visionintelligence       # Bixby Vision
+com.samsung.android.bixbyvision.framework    # Bixby Vision framework
+com.samsung.android.intellivoiceservice      # voice wake-up ("Hi Bixby")
+com.samsung.android.callassistant            # AI call assistant / Bixby Text Call
+com.samsung.android.photoremasterservice     # Gallery AI "Remaster"
+com.samsung.android.visual.cloudcore         # visual AI cloud core
+com.samsung.storyservice                     # Gallery auto "Stories"
+com.sec.android.autodoodle.service           # AR Doodle
+com.samsung.android.app.dressroom            # wallpaper "dress room"
+com.samsung.android.stickercenter            # sticker center
+com.samsung.android.service.peoplestripe     # Edge "People" stripe
+com.samsung.android.smartface                # Smart stay (front camera watches your face)
+com.samsung.android.smartface.overlay
+com.samsung.android.app.dofviewer            # Live focus viewer
+com.samsung.android.aircommandmanager        # S Pen Air command (A50 has no S Pen)
