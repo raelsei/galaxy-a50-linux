@@ -22,12 +22,17 @@ a50-desktop stop     # stop it on the phone, close the tunnel
 On the computer, from `scripts/`, with the chroot already set up ([doc 3](03-debian-chroot.md)) and `ssh a50` working:
 
 ```bash
-# 1. packages (~115 MB). --no-install-recommends keeps it small, so openbox is listed explicitly
+# 1. packages (~190 MB, ~75 of it Breeze icons). --no-install-recommends keeps it small, so the window
+#    manager, the icon theme and Qt's SVG plugin (the panel's menu button is an SVG) are listed explicitly
 ssh a50 'sudo apt install -y --no-install-recommends lxqt-core openbox qterminal pcmanfm-qt featherpad \
-  tigervnc-standalone-server tigervnc-tools dbus-x11 fonts-dejavu-core x11-utils'
+  tigervnc-standalone-server tigervnc-tools dbus-x11 fonts-dejavu-core x11-utils breeze-icon-theme qt6-svg-plugins'
 
-# 2. tell LXQt to use openbox (it has no window manager otherwise)
-ssh a50 'mkdir -p ~/.config/lxqt && printf "[General]\nwindow_manager=openbox\n" > ~/.config/lxqt/session.conf'
+# 2. LXQt settings for a chroot (see "Chroot fixes" below)
+ssh a50 'mkdir -p ~/.config/lxqt ~/.config/autostart && cd ~/.config
+printf "[General]\nwindow_manager=openbox\n" > lxqt/session.conf
+printf "[panel1]\nplugins=fancymenu,desktopswitch,quicklaunch,taskbar,statusnotifier,tray,worldclock,showdesktop\n\n[quicklaunch]\napps\\\\1\\\\desktop=/usr/share/applications/qterminal.desktop\napps\\\\2\\\\desktop=/usr/share/applications/pcmanfm-qt.desktop\napps\\\\3\\\\desktop=/usr/share/applications/featherpad.desktop\napps\\\\size=3\n" > lxqt/panel.conf
+printf "[Desktop Entry]\nHidden=true\n" > autostart/lxqt-policykit-agent.desktop
+mkdir -p pcmanfm-qt/lxqt && printf "[Desktop]\nDesktopShortcuts=Home\nWallpaper=/usr/share/lxqt/wallpapers/waves-logo.png\nWallpaperMode=stretch\n" > pcmanfm-qt/lxqt/settings.conf'
 
 # 3. the desktop start|stop|status command
 ssh a50 'sudo tee /usr/local/bin/desktop >/dev/null && sudo chmod 755 /usr/local/bin/desktop' < debian/desktop
@@ -47,10 +52,23 @@ mkdir -p ~/.local/bin && cp mac/a50-desktop ~/.local/bin/   # ~/.local/bin must 
 - On the phone: `desktop status` shows whether it runs and its memory.
 - **On Linux:** the script uses `pbcopy` and `open`, which are macOS-only. Open the tunnel the same way and point any VNC viewer at it: `vncviewer localhost::5901`.
 
+## Chroot fixes
+
+A chroot has no gvfs, udisks, PulseAudio or polkit daemon. Out of the box, LXQt then shows broken parts, which step 2 removes:
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "Operation not supported" when opening *Computer* / *Network* on the desktop | `computer:///`, `network:///` (and Trash) need gvfs | desktop shortcuts: Home only. If they were already created, delete `~/Desktop/computer.desktop` and `network.desktop` |
+| No icons, no menu button | no icon theme installed; the menu button is an SVG and Qt can't draw it without `qt6-svg-plugins` | `breeze-icon-theme` (LXQt's default theme name) + `qt6-svg-plugins` |
+| Red X in the panel | volume plugin, no sound server | drop `volume` and `mount` from the panel |
+| polkit errors in `lxqt.log` | no polkitd | don't autostart `lxqt-policykit-agent` |
+
+The quick-launch buttons (terminal, files, editor) are there because the panel is empty otherwise.
+
 ## Notes
 
 - **On battery, the desktop freezes** with the rest of Debian (see [doc 4](04-power-and-charging.md)). The VNC window hangs, then resumes where it was when you plug in.
 - **`user` is uid 1000, which on Android is also the `system` uid.** So `desktop` never selects processes by uid alone: `stop` and `status` pick only processes whose environment has `DISPLAY=:1`, plus `Xtigervnc` itself. Don't use `pkill -u user` on the phone; it would hit Android system services.
 - Logs: `~/.vnc/xvnc.log` and `~/.vnc/lxqt.log`.
 
-**Tested:** start and stop, memory before and after, and the SSH tunnel with the VNC handshake (`RFB 003.008`, VncAuth only). We haven't yet checked how smooth the Screen Sharing session feels in daily use.
+**Tested:** start and stop, memory before and after, the SSH tunnel with the VNC handshake (`RFB 003.008`, VncAuth only), and install step 2 run on an empty config (screenshot checked: wallpaper, menu button, icons, launchers, no error dialogs). We haven't yet checked how smooth the Screen Sharing session feels in daily use.
