@@ -1,7 +1,7 @@
 #!/bin/bash
 # Opens the A50's Debian desktop on this Mac: starts it on the phone, tunnels the VNC unix socket
 # over SSH to localhost:5901, then opens macOS Screen Sharing.
-#   a50-desktop              start + connect over Wi-Fi
+#   a50-desktop              start + connect over the network (Tailscale, or Wi-Fi: A50_HOST=a50-lan)
 #   a50-desktop usb          start + connect over the USB cable (adb forward), no Wi-Fi needed
 #   a50-desktop [usb] stop   stop the desktop on the phone and close the tunnel
 # The VNC password is in ~/.config/a50/vnc-password (copied to the clipboard on connect).
@@ -12,11 +12,11 @@ SSH=(ssh)
 
 if [ "$1" = usb ]; then
   shift
-  # host, port and user from the Wi-Fi entry in ~/.ssh/config
-  read -r h p u < <(ssh -G "$HOST" 2>/dev/null | awk '/^hostname /{h=$2} /^port /{p=$2} /^user /{u=$2} END{print h, p, u}')
+  # host, port, user and host-key alias from the a50 entry in ~/.ssh/config
+  read -r h p u a < <(ssh -G "$HOST" 2>/dev/null | awk '/^hostname /{h=$2} /^port /{p=$2} /^user /{u=$2} /^hostkeyalias /{a=$2} END{print h, p, u, a}')
   adb forward tcp:"$p" tcp:"$p" >/dev/null || { echo "no phone on USB: check the cable and 'adb devices'"; exit 1; }
-  # same phone, so check it against the Wi-Fi host key instead of trusting "localhost" anew
-  SSH=(ssh -p "$p" -o HostKeyAlias="[$h]:$p")
+  # same phone, so check it against its known host key instead of trusting "localhost" anew
+  SSH=(ssh -p "$p" -o HostKeyAlias="${a:-[$h]:$p}")
   HOST=$u@localhost
 fi
 

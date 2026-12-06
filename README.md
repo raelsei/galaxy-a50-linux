@@ -20,6 +20,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 | **Termux shortcut** | Type `debian` in Termux for a shell on the phone itself. |
 | **Charger-aware service** | **On charger:** Debian runs, the phone stays awake with the screen off, and the battery sits idle at 0 mA because the phone runs from the adapter. **On battery:** SSH and Debian background jobs are paused (SIGSTOP) and resume when you plug back in. |
 | **Optional desktop** | LXQt in VNC, off by default. `a50-desktop` on the Mac starts it and opens Screen Sharing through an SSH tunnel; no network port is opened. About 225 MB while running. |
+| **Tailscale (optional)** | The Android app gives the phone a fixed name; `ssh a50` and the desktop work from anywhere, not only on home Wi-Fi. |
 | **Battery protection** | Charging stops at 80%, so the battery isn't kept at 100% all day. |
 | **Stable base** | Official Fresh + official Mint kernel + Magisk 31.1. No custom kernel. |
 
@@ -39,6 +40,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 6. [Unbrick with Download Mode + Heimdall](docs/06-unbrick-download-mode.md): how we got out of two bootloops from a Mac
 7. [Performance and privacy tuning](docs/07-performance.md): Samsung bloat, Google telemetry and Samsung AI we disabled (measured, reversible)
 8. [Optional desktop over VNC](docs/08-desktop.md): LXQt on demand, reached only through SSH
+9. [Reach it from anywhere with Tailscale](docs/09-tailscale.md): fixed name and address, works off the home network
 
 ## Quick start (if your phone already runs Fresh + Magisk)
 
