@@ -4,7 +4,8 @@ A light LXQt desktop that you open from your computer only when you need it. Not
 
 ```bash
 a50-desktop          # on the Mac: start it on the phone, tunnel, open Screen Sharing
-a50-desktop stop     # stop it on the phone, close the tunnel
+a50-desktop usb      # the same over the USB cable (adb forward), no Wi-Fi needed
+a50-desktop stop     # stop it on the phone, close the tunnel (a50-desktop usb stop over USB)
 ```
 
 ## Why LXQt in VNC (and not Hyprland)
@@ -51,6 +52,7 @@ mkdir -p ~/.local/bin && cp mac/a50-desktop ~/.local/bin/   # ~/.local/bin must 
 ## Use
 
 - `a50-desktop` copies the VNC password to the clipboard and opens `vnc://localhost:5901` in Screen Sharing. Paste it the first time and tick "Remember this password in my keychain".
+- **Over USB:** `a50-desktop usb` runs `adb forward tcp:2222 tcp:2222` and connects SSH to `localhost` with the phone's Wi-Fi host key (`HostKeyAlias`), so there's no new host-key prompt. Needs USB debugging on. It works with Wi-Fi off, and the phone charges from the Mac meanwhile (the service fixes the USB-C power role, see doc 4). Switching between Wi-Fi and USB drops the old tunnel.
 - Default size is 1600x900. For another size, stop it and run `ssh a50 GEOMETRY=1920x1080 desktop start`, then `a50-desktop`.
 - On the phone: `desktop status` shows whether it runs and its memory.
 - **On Linux:** the script uses `pbcopy` and `open`, which are macOS-only. Open the tunnel the same way and point any VNC viewer at it: `vncviewer localhost::5901`.
