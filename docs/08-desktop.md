@@ -25,14 +25,17 @@ On the computer, from `scripts/`, with the chroot already set up ([doc 3](03-deb
 # 1. packages (~190 MB, ~75 of it Breeze icons). --no-install-recommends keeps it small, so the window
 #    manager, the icon theme and Qt's SVG plugin (the panel's menu button is an SVG) are listed explicitly
 ssh a50 'sudo apt install -y --no-install-recommends lxqt-core openbox qterminal pcmanfm-qt featherpad \
-  tigervnc-standalone-server tigervnc-tools dbus-x11 fonts-dejavu-core x11-utils breeze-icon-theme qt6-svg-plugins'
+  tigervnc-standalone-server tigervnc-tools dbus-x11 fonts-dejavu-core x11-utils breeze-icon-theme qt6-svg-plugins xdg-utils'
 
 # 2. LXQt settings for a chroot (see "Chroot fixes" below)
 ssh a50 'mkdir -p ~/.config/lxqt ~/.config/autostart && cd ~/.config
 printf "[General]\nwindow_manager=openbox\n" > lxqt/session.conf
 printf "[panel1]\nplugins=fancymenu,desktopswitch,quicklaunch,taskbar,statusnotifier,tray,worldclock,showdesktop\n\n[quicklaunch]\napps\\\\1\\\\desktop=/usr/share/applications/qterminal.desktop\napps\\\\2\\\\desktop=/usr/share/applications/pcmanfm-qt.desktop\napps\\\\3\\\\desktop=/usr/share/applications/featherpad.desktop\napps\\\\size=3\n" > lxqt/panel.conf
 printf "[Desktop Entry]\nHidden=true\n" > autostart/lxqt-policykit-agent.desktop
-mkdir -p pcmanfm-qt/lxqt && printf "[Desktop]\nDesktopShortcuts=Home\nWallpaper=/usr/share/lxqt/wallpapers/waves-logo.png\nWallpaperMode=stretch\n" > pcmanfm-qt/lxqt/settings.conf'
+printf "[General]\n__userfile__=true\n\n[Screensaver]\nlock_command=true\n" > lxqt/lxqt.conf
+mkdir -p pcmanfm-qt/lxqt && printf "[Desktop]\nDesktopShortcuts=Home\nWallpaper=/usr/share/lxqt/wallpapers/waves-logo.png\nWallpaperMode=stretch\n\n[Places]\nHiddenPlaces=computer:///, network:///\n" > pcmanfm-qt/lxqt/settings.conf
+mkdir -p ~/.local/share/applications && for a in lxqt-lockscreen lxqt-suspend lxqt-hibernate lxqt-reboot lxqt-shutdown lxqt-config-brightness; do
+  printf "[Desktop Entry]\nType=Application\nName=%s\nNoDisplay=true\n" $a > ~/.local/share/applications/$a.desktop; done'
 
 # 3. the desktop start|stop|status command
 ssh a50 'sudo tee /usr/local/bin/desktop >/dev/null && sudo chmod 755 /usr/local/bin/desktop' < debian/desktop
@@ -58,10 +61,13 @@ A chroot has no gvfs, udisks, PulseAudio or polkit daemon. Out of the box, LXQt 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| "Operation not supported" when opening *Computer* / *Network* on the desktop | `computer:///`, `network:///` (and Trash) need gvfs | desktop shortcuts: Home only. If they were already created, delete `~/Desktop/computer.desktop` and `network.desktop` |
+| "Operation not supported" when opening *Computer* / *Network* (desktop or file manager side pane) | `computer:///`, `network:///` (and Trash) need gvfs | desktop shortcuts: Home only, and `HiddenPlaces` in the side pane. If the desktop files were already created, delete `~/Desktop/computer.desktop` and `network.desktop`. We did not install gvfs: it pulls in udisks2 and udev (~55 MB), and udisks2 has no business touching Android's block devices |
 | No icons, no menu button | no icon theme installed; the menu button is an SVG and Qt can't draw it without `qt6-svg-plugins` | `breeze-icon-theme` (LXQt's default theme name) + `qt6-svg-plugins` |
 | Red X in the panel | volume plugin, no sound server | drop `volume` and `mount` from the panel |
 | polkit errors in `lxqt.log` | no polkitd | don't autostart `lxqt-policykit-agent` |
+| "Screen Saver Error" from *Lock screen* (the only button left enabled in the Leave dialog) | no screensaver; locking is pointless anyway, VNC has its own password | `lock_command=true` (does nothing) and hide the lock entry |
+| Suspend / Hibernate / Reboot / Shutdown / Brightness in the menu | no logind, no backlight. The power buttons are already greyed out in the Leave dialog, so they can't touch Android | hidden from the menu (`NoDisplay=true`) |
+| `btop`: "No UTF-8 locale detected", Turkish/accented text at risk | sshd runs with `UsePAM no`, so `/etc/default/locale` was never loaded and every SSH session (and the desktop) ran in the `C` locale | `SetEnv LANG=en_US.UTF-8` in `/etc/ssh/sshd_config.d/a50.conf` (already in `build-rootfs.sh`; on an older install add it and restart sshd) |
 
 The quick-launch buttons (terminal, files, editor) are there because the panel is empty otherwise.
 
@@ -69,6 +75,9 @@ The quick-launch buttons (terminal, files, editor) are there because the panel i
 
 - **On battery, the desktop freezes** with the rest of Debian (see [doc 4](04-power-and-charging.md)). The VNC window hangs, then resumes where it was when you plug in.
 - **`user` is uid 1000, which on Android is also the `system` uid.** So `desktop` never selects processes by uid alone: `stop` and `status` pick only processes whose environment has `DISPLAY=:1`, plus `Xtigervnc` itself. Don't use `pkill -u user` on the phone; it would hit Android system services.
-- Logs: `~/.vnc/xvnc.log` and `~/.vnc/lxqt.log`.
+- **Deleting in the file manager is permanent.** There is no Trash without gvfs; it asks "delete the selected file(s)?" first. Answer carefully.
+- **Logout** (menu → Leave → Logout) ends the session but leaves the VNC server up; the next `a50-desktop` starts a fresh session on it. `a50-desktop stop` stops everything.
+- No web browser is installed. `firefox-esr` works but is heavy with software rendering.
+- Logs: `~/.vnc/xvnc.log` and `~/.vnc/lxqt.log`. The only noise left is a harmless "Fallback Icon Theme (Oxygen) not found".
 
-**Tested:** start and stop, memory before and after, the SSH tunnel with the VNC handshake (`RFB 003.008`, VncAuth only), and install step 2 run on an empty config (screenshot checked: wallpaper, menu button, icons, launchers, no error dialogs). We haven't yet checked how smooth the Screen Sharing session feels in daily use.
+**Tested:** start and stop, memory before and after, the SSH tunnel with the VNC handshake (`RFB 003.008`, VncAuth only), install step 2 run on an empty config, and every menu app launched one by one (screenshots checked: no error dialogs; Turkish file names and text render correctly; logout then restart works). We haven't yet checked how smooth the Screen Sharing session feels in daily use.

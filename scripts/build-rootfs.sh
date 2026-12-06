@@ -50,6 +50,8 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
 UsePAM no
+# UsePAM is off, so /etc/default/locale is never read: set it here
+SetEnv LANG=en_US.UTF-8
 EOF
 rm -f "$R"/etc/ssh/ssh_host_*   # generated on the phone at first start, so the image carries no host keys
 apt-get -qq clean; rm -rf "$R/var/cache/apt/archives/"*.deb "$R/var/lib/apt/lists/"*

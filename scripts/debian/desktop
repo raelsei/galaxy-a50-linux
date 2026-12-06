@@ -16,15 +16,18 @@ display_pids() {
 
 case "$1" in
   start)
-    if running; then echo "desktop already running"; exit 0; fi
-    [ -s "$HOME/.vnc/passwd" ] || { echo "no VNC password yet: run 'vncpasswd' once"; exit 1; }
-    rm -f "$SOCK" /tmp/.X1-lock /tmp/.X11-unix/X1
-    setsid Xtigervnc $DPY -geometry "${GEOMETRY:-1600x900}" -depth 24 \
-      -rfbport -1 -rfbunixpath "$SOCK" -rfbunixmode 0600 \
-      -SecurityTypes VncAuth -PasswordFile "$HOME/.vnc/passwd" -AlwaysShared \
-      >"$HOME/.vnc/xvnc.log" 2>&1 </dev/null &
-    for _ in $(seq 20); do [ -S "$SOCK" ] && break; sleep 0.5; done
-    [ -S "$SOCK" ] || { echo "VNC server failed, see ~/.vnc/xvnc.log"; exit 1; }
+    if ! running; then
+      [ -s "$HOME/.vnc/passwd" ] || { echo "no VNC password yet: run 'vncpasswd' once"; exit 1; }
+      rm -f "$SOCK" /tmp/.X1-lock /tmp/.X11-unix/X1
+      setsid Xtigervnc $DPY -geometry "${GEOMETRY:-1600x900}" -depth 24 \
+        -rfbport -1 -rfbunixpath "$SOCK" -rfbunixmode 0600 \
+        -SecurityTypes VncAuth -PasswordFile "$HOME/.vnc/passwd" -AlwaysShared \
+        >"$HOME/.vnc/xvnc.log" 2>&1 </dev/null &
+      for _ in $(seq 20); do [ -S "$SOCK" ] && break; sleep 0.5; done
+      [ -S "$SOCK" ] || { echo "VNC server failed, see ~/.vnc/xvnc.log"; exit 1; }
+    fi
+    # after "Logout" in the menu the X server is still up but the session is gone: start just the session
+    if pgrep -u "$USER" -x lxqt-session >/dev/null; then echo "desktop already running"; exit 0; fi
     DISPLAY=$DPY setsid dbus-launch --exit-with-session startlxqt >"$HOME/.vnc/lxqt.log" 2>&1 </dev/null &
     echo "desktop started ($DPY, ${GEOMETRY:-1600x900})"
     ;;
