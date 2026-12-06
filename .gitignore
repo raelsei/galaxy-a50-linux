@@ -1,0 +1,7 @@
+scripts/authorized_keys
+*.tar.gz
+*.tar.zst
+*.img
+*.zip
+kernel-experiments/out/
+kernel-experiments/build.log

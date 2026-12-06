@@ -1,0 +1,23 @@
+# Disabled with: pm disable-user --user 0 <pkg>   (revert: ./revert.sh)
+# Only background-running or auto-starting extras; nothing for calls/SMS/camera/keyboard/screenshots/Quick Share/Find My Mobile.
+com.samsung.android.app.routines          # Modes & Routines (33 MB)
+com.samsung.android.smartsuggestions      # Smart suggestions (29 MB)
+com.sec.android.app.samsungapps           # Galaxy Store (29 MB) - Fresh is EOL, Samsung app updates not needed
+com.samsung.android.inputshare            # Multi Control (tablet/PC keyboard sharing)
+com.samsung.android.app.interpreter       # Interpreter
+com.samsung.android.mdx                   # Link to Windows
+com.samsung.android.mdx.kit
+com.samsung.android.mdx.quickboard
+com.samsung.android.forest                # Digital Wellbeing
+com.samsung.android.rubin.app             # Customization service (usage profiling)
+com.samsung.android.dqagent               # Device quality agent (telemetry)
+com.samsung.android.da.daagent            # Dual Messenger agent
+com.sec.android.app.DataCreate            # factory test data
+com.sec.automation                        # tethering automation test
+com.samsung.android.service.stplatform    # SmartThings framework
+com.samsung.android.beaconmanager
+com.samsung.android.app.watchmanagerstub  # Galaxy Wearable stub
+com.sec.android.easyMover.Agent           # Smart Switch agent
+com.google.android.projection.gearhead    # Android Auto
+com.hiya.star                             # caller ID (Hiya)
+com.google.android.apps.aiwallpapers      # AI wallpapers

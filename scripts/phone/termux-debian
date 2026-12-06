@@ -1,0 +1,3 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Termux command: "debian" opens a Debian shell, "debian root" a root shell.
+exec su -c "/system/bin/sh /data/local/debian/bin/enter.sh $*"
