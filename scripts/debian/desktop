@@ -1,0 +1,42 @@
+#!/bin/bash
+# desktop start|stop|status — LXQt in a TigerVNC server, started only on demand.
+# The VNC server has no TCP port: it listens on a 0600 unix socket and is reached through SSH
+# (ssh -L 5901:$HOME/.vnc/vnc.sock), so neither the LAN nor other Android apps can connect.
+# Size: GEOMETRY=1920x1080 desktop start
+SOCK=$HOME/.vnc/vnc.sock
+DPY=:1
+running() { pgrep -u "$USER" -x Xtigervnc >/dev/null; }
+# uid 1000 is also Android's "system" uid, so pick our processes by their DISPLAY, not by uid
+display_pids() {
+  for p in $(pgrep -u "$USER"); do
+    { tr '\0' '\n' < /proc/$p/environ | grep -qx "DISPLAY=$DPY"; } 2>/dev/null && echo "$p"
+  done
+  pgrep -u "$USER" -x Xtigervnc
+}
+
+case "$1" in
+  start)
+    if running; then echo "desktop already running"; exit 0; fi
+    [ -s "$HOME/.vnc/passwd" ] || { echo "no VNC password yet: run 'vncpasswd' once"; exit 1; }
+    rm -f "$SOCK" /tmp/.X1-lock /tmp/.X11-unix/X1
+    setsid Xtigervnc $DPY -geometry "${GEOMETRY:-1600x900}" -depth 24 \
+      -rfbport -1 -rfbunixpath "$SOCK" -rfbunixmode 0600 \
+      -SecurityTypes VncAuth -PasswordFile "$HOME/.vnc/passwd" -AlwaysShared \
+      >"$HOME/.vnc/xvnc.log" 2>&1 </dev/null &
+    for _ in $(seq 20); do [ -S "$SOCK" ] && break; sleep 0.5; done
+    [ -S "$SOCK" ] || { echo "VNC server failed, see ~/.vnc/xvnc.log"; exit 1; }
+    DISPLAY=$DPY setsid dbus-launch --exit-with-session startlxqt >"$HOME/.vnc/lxqt.log" 2>&1 </dev/null &
+    echo "desktop started ($DPY, ${GEOMETRY:-1600x900})"
+    ;;
+  stop)
+    # everything that belongs to the VNC display, then the server itself
+    kill $(display_pids) 2>/dev/null
+    sleep 1; rm -f "$SOCK"
+    echo "desktop stopped"
+    ;;
+  status)
+    if running; then echo "running"; ps -o rss= -p "$(display_pids | paste -sd,)" | awk '{s+=$1} END {printf "desktop RSS: %d MB\n", s/1024}'
+    else echo "stopped"; fi
+    ;;
+  *) echo "usage: desktop start|stop|status"; exit 2 ;;
+esac

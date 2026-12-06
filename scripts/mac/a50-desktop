@@ -1,0 +1,22 @@
+#!/bin/bash
+# Opens the A50's Debian desktop on this Mac: starts it on the phone, tunnels the VNC unix socket
+# over SSH to localhost:5901, then opens macOS Screen Sharing.
+#   a50-desktop          start + connect
+#   a50-desktop stop     stop the desktop on the phone and close the tunnel
+# The VNC password is in ~/.config/a50/vnc-password (copied to the clipboard on connect).
+HOST=${A50_HOST:-a50}
+PORT=5901
+PWFILE=$HOME/.config/a50/vnc-password
+
+if [ "$1" = stop ]; then
+  pkill -f "ssh -fN -L $PORT:" 2>/dev/null
+  ssh "$HOST" desktop stop
+  exit
+fi
+
+ssh "$HOST" desktop start || exit 1
+if ! pgrep -f "ssh -fN -L $PORT:" >/dev/null; then
+  ssh -fN -L "$PORT:/home/user/.vnc/vnc.sock" -o ExitOnForwardFailure=yes "$HOST" || exit 1
+fi
+[ -f "$PWFILE" ] && pbcopy < "$PWFILE" && echo "VNC password copied to clipboard"
+open "vnc://localhost:$PORT"

@@ -19,6 +19,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 | **SSH from your computer** | `ssh a50`, key-only, on port 2222. VS Code Remote-SSH works too. |
 | **Termux shortcut** | Type `debian` in Termux for a shell on the phone itself. |
 | **Charger-aware service** | **On charger:** Debian runs, the phone stays awake with the screen off, and the battery sits idle at 0 mA because the phone runs from the adapter. **On battery:** SSH and Debian background jobs are paused (SIGSTOP) and resume when you plug back in. |
+| **Optional desktop** | LXQt in VNC, off by default. `a50-desktop` on the Mac starts it and opens Screen Sharing through an SSH tunnel; no network port is opened. About 225 MB while running. |
 | **Battery protection** | Charging stops at 80%, so the battery isn't kept at 100% all day. |
 | **Stable base** | Official Fresh + official Mint kernel + Magisk 31.1. No custom kernel. |
 
@@ -26,7 +27,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 
 - **Docker / Podman / LXC.** The kernel lacks the features they need: SysV IPC, IPC namespaces, veth/bridge networking, device cgroup. We tried twice to build a kernel with them; both builds failed to boot. The story is in [docs/05-kernel-experiments.md](docs/05-kernel-experiments.md). For Docker images, `udocker` (ptrace-based, slow) might help; we have not tried it.
 - **systemd.** A chroot has no init. Start services by hand, e.g. `sudo service postgresql start`.
-- **GPU acceleration** for Linux GUI apps. Mali-G72 has no usable Linux driver here, so software rendering (llvmpipe) is the only option.
+- **GPU acceleration** for Linux GUI apps. Mali-G72 has no usable Linux driver here, so software rendering (llvmpipe) is the only option. For the same reason Wayland desktops (Hyprland, Sway, ...) can't run; the optional desktop is X11 in VNC.
 
 ## Guides
 
@@ -37,6 +38,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 5. [Kernel experiments](docs/05-kernel-experiments.md): why we gave up on a Docker-capable kernel, and what to try next
 6. [Unbrick with Download Mode + Heimdall](docs/06-unbrick-download-mode.md): how we got out of two bootloops from a Mac
 7. [Performance and privacy tuning](docs/07-performance.md): Samsung bloat, Google telemetry and Samsung AI we disabled (measured, reversible)
+8. [Optional desktop over VNC](docs/08-desktop.md): LXQt on demand, reached only through SSH
 
 ## Quick start (if your phone already runs Fresh + Magisk)
 
@@ -59,6 +61,8 @@ scripts/
   phone/bin/               mount.sh, enter.sh, sshd.sh (live in /data/local/debian/bin)
   phone/service.d/         Magisk boot service: charger-aware start/pause, wakelock, USB-C role fix
   phone/termux-debian      the `debian` command for Termux
+  debian/desktop           `desktop start|stop|status` inside Debian (LXQt in TigerVNC on a unix socket)
+  mac/a50-desktop          Mac launcher: start, SSH tunnel, Screen Sharing
   tune/                    debloat lists (Samsung, Google, Samsung AI) + revert script
 kernel-experiments/        the Droidspaces kernel build that did NOT boot, kept for reference
 docs/                      the guides above
