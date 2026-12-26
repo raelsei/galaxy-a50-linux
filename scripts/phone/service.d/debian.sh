@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # Magisk boot service: Debian follows the charger.
-#  plugged in  -> resume Debian processes, start SSH, hold a wakelock so it stays reachable with the screen off
+#  plugged in  -> resume Debian processes, start SSH and the runit services, hold a wakelock so it stays reachable with the screen off
 #  on battery  -> stop SSH, pause (SIGSTOP) everything running in Debian, release the wakelock
 # Paused processes are not lost; they continue when the charger is plugged back in.
 D=/data/local/debian
@@ -52,6 +52,7 @@ while true; do
       echo "debian 60000000000" > /sys/power/wake_lock   # first, so the phone can't fall asleep mid-resume
       for p in $(debian_pids); do kill -CONT $p 2>/dev/null; done
       /system/bin/sh $D/bin/sshd.sh
+      /system/bin/sh $D/bin/services.sh
     else
       for p in $(debian_pids); do kill -STOP $p 2>/dev/null; done
       echo debian > /sys/power/wake_unlock

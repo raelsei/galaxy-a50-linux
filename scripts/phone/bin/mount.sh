@@ -19,6 +19,7 @@ mkdir -p $R/dev/shm
 is_mnt $R/dev/shm || $BB mount -t tmpfs -o mode=1777 tmpfs $R/dev/shm
 mkdir -p $R/sdcard
 is_mnt $R/sdcard  || $BB mount --bind /storage/emulated/0 $R/sdcard
-# Android has no resolv.conf for us to copy
-printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > $R/etc/resolv.conf
+# Android has no resolv.conf for us to copy. single-request: some networks lose one of two
+# lookups sent together (IPv4 and IPv6), and every new connection then waits 5 s.
+printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\noptions single-request\n' > $R/etc/resolv.conf
 exit 0

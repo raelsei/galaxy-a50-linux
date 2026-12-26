@@ -54,4 +54,8 @@ ssh a50 'echo $SSH_CONNECTION' # third field is the phone's 100.x address
 
 **Tested:** joining the tailnet, SSH and the VNC tunnel over Tailscale, and the USB route with the shared host key. Over the home LAN, `tailscale ping` went direct (not via DERP).
 
-**Not tested yet:** access from outside home (mobile data), behaviour after a phone reboot, and key expiry. By default a device has to log in again after 180 days. For an always-on box you can disable key expiry for this machine in the admin console (*Machines → … → Disable key expiry*).
+After a reboot (no screen lock set) Tailscale reconnected by itself, about 20 s after SSH was up on the Wi-Fi address.
+
+**Not tested yet:** access from outside home (mobile data), a reboot with a screen lock, and key expiry. By default a device has to log in again after 180 days. For an always-on box you can disable key expiry for this machine in the admin console (*Machines → … → Disable key expiry*).
+
+Next: [keep a service running](10-services.md).

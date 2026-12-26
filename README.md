@@ -8,7 +8,7 @@ All of this was done and tested on one SM-A505F in December 2026. Every step her
 $ ssh a50
 user@localhost:~$ cat /etc/debian_version
 13.8
-user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native arm64, no emulation
+user@localhost:~$ sudo apt install nodejs build-essential   # native arm64, no emulation
 ```
 
 ## What you get
@@ -27,7 +27,8 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 ## What does *not* work (and why)
 
 - **Docker / Podman / LXC.** The kernel lacks the features they need: SysV IPC, IPC namespaces, veth/bridge networking, device cgroup. We tried twice to build a kernel with them; both builds failed to boot. The story is in [docs/05-kernel-experiments.md](docs/05-kernel-experiments.md). For Docker images, `udocker` (ptrace-based, slow) might help; we have not tried it.
-- **systemd.** A chroot has no init. Start services by hand, e.g. `sudo service postgresql start`.
+- **systemd.** A chroot has no init. `runit` keeps services running instead: [docs/10-services.md](docs/10-services.md).
+- **PostgreSQL.** It needs System V shared memory, which the kernel lacks (from its requirements; we did not try it).
 - **GPU acceleration** for Linux GUI apps. Mali-G72 has no usable Linux driver here, so software rendering (llvmpipe) is the only option. For the same reason Wayland desktops (Hyprland, Sway, ...) can't run; the optional desktop is X11 in VNC.
 
 ## Guides
@@ -41,6 +42,7 @@ user@localhost:~$ sudo apt install postgresql nodejs build-essential   # native 
 7. [Performance and privacy tuning](docs/07-performance.md): Samsung bloat, Google telemetry and Samsung AI we disabled (measured, reversible)
 8. [Optional desktop over VNC](docs/08-desktop.md): LXQt on demand, reached only through SSH
 9. [Reach it from anywhere with Tailscale](docs/09-tailscale.md): fixed name and address, works off the home network
+10. [Keep a service running](docs/10-services.md): start at boot, restart after a crash, without systemd
 
 ## Quick start (if your phone already runs Fresh + Magisk)
 
@@ -60,7 +62,7 @@ The phone must be on a charger for SSH to be up. Details are in [docs/03-debian-
 scripts/
   build-rootfs.sh          Debian 13 arm64 rootfs via debootstrap (in Docker)
   install.sh               push + install over adb (re-run to update)
-  phone/bin/               mount.sh, enter.sh, sshd.sh (live in /data/local/debian/bin)
+  phone/bin/               mount.sh, enter.sh, sshd.sh, services.sh (live in /data/local/debian/bin)
   phone/service.d/         Magisk boot service: charger-aware start/pause, wakelock, USB-C role fix
   phone/termux-debian      the `debian` command for Termux
   debian/desktop           `desktop start|stop|status` inside Debian (LXQt in TigerVNC on a unix socket)

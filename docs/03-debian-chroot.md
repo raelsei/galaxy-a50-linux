@@ -74,7 +74,7 @@ VS Code's Remote-SSH works with the same host entry.
 
 - `sudo apt install …`: everything in Debian's arm64 archive works.
 - The phone's internal storage is at `/sdcard`. It is FUSE-mounted and `noexec`, so keep code in `~`.
-- No systemd. Start services with `sudo service <name> start`, or put commands in `~/.bashrc` or a script.
+- No systemd. For something that has to keep running, see [doc 10](10-services.md).
 - `hostname` shows `localhost`: the chroot shares Android's UTS namespace.
 - `uptime`'s load average looks huge (15–25) even when idle. That comes from Samsung's kernel threads. `top` shows the CPUs almost entirely idle.
 
@@ -87,9 +87,9 @@ VS Code's Remote-SSH works with the same host entry.
 | rootfs bind-mounted onto itself, remounted `suid,dev,exec` | `/data` is `nosuid,nodev`; without this, `sudo` and device nodes don't work |
 | `proc`, `sysfs`, `/dev` (bind), `devpts`, `/dev/shm` (tmpfs) | the usual |
 | `/storage/emulated/0` → `/sdcard` | your files |
-| writes `/etc/resolv.conf` (1.1.1.1, 8.8.8.8) | Android has no resolv.conf to copy |
+| writes `/etc/resolv.conf` (1.1.1.1, 8.8.8.8, `single-request`) | Android has no resolv.conf to copy |
 
-`enter.sh` runs `chroot … su - user`. `sshd.sh` generates the host keys once and starts `sshd`.
+`enter.sh` runs `chroot … su - user`. `sshd.sh` generates the host keys once and starts `sshd`. `services.sh` starts runit's services, if runit is installed.
 
 ## Pitfalls we hit (so you don't)
 

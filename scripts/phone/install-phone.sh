@@ -34,7 +34,9 @@ fi
 
 echo "- (re)starting the boot service"
 for d in /proc/[0-9]*; do
-  [ "$(cat $d/cmdline 2>/dev/null | tr '\0' ' ')" = "sh /data/adb/service.d/debian.sh " ] && kill -9 ${d#/proc/}
+  case "$(cat $d/cmdline 2>/dev/null | tr '\0' ' ')" in  # Magisk starts it at boot as ".../busybox sh <script>"
+    "sh /data/adb/service.d/debian.sh "|*"/busybox sh /data/adb/service.d/debian.sh ") kill -9 ${d#/proc/} ;;
+  esac
 done
 $BB setsid sh /data/adb/service.d/debian.sh </dev/null >/dev/null 2>&1 &
 sleep 1
